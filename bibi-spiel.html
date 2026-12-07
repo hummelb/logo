@@ -1723,13 +1723,20 @@ async function act(s) {
       break;
     }
     case 'eat': {
-      const food = prop(s.icon, 'pop', cx, top + sz * 0.55, sz * 0.38);
+      // food appears in front of Bibi's paws, below her mouth
+      const fy = top + sz * 0.7, fs = sz * 0.34;
+      const food = prop(s.icon, 'pop front', cx, fy, fs);
       props.push(food);
-      await wait(500);
+      await wait(550);
+      food.classList.remove('pop');   // the pop-in animation would otherwise pin the transform
+      await wait(50);
       for (let i = 1; i <= 3; i++) {
         restart(wrap, 'chomp'); knock(2.2);
-        food.style.transform = `scale(${1 - i * 0.3})`;
-        await wait(380);
+        food.style.transform = `translateY(${-i * 6}%) scale(${1 - i * 0.28})`;
+        for (let j = 0; j < 3; j++) {   // crumbs
+          props.push(prop(s.icon, 'fall front', cx + (Math.random() - 0.5) * fs, fy - fs * 0.2, fs * 0.22, { '--dy': sz * 0.3 + 'px' }));
+        }
+        await wait(450);
       }
       food.style.opacity = 0;
       tones([523, 784], 0.15);
