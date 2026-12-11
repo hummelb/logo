@@ -74,8 +74,6 @@
   @keyframes wiggle { 25% { transform: rotate(-10deg) translateY(-10px); } 75% { transform: rotate(10deg) translateY(-10px); } }
   #gearBtn { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); opacity: .55; transition: transform 2s linear, background 2s linear, opacity .2s; }
   #gearBtn.holding { transform: rotate(270deg) scale(1.3); background: #a5d6a7; opacity: 1; }
-  .nowords { display: none; color: var(--s1); font-family: system-ui, sans-serif; text-align: center; max-width: 420px; }
-  body.nowords .nowords { display: block; }
 
   /* ---------- Bibi parts ---------- */
   .bibi .head { transform-box: fill-box; transform-origin: 50% 85%; }
@@ -347,7 +345,6 @@
       <span class="lb"><span class="syl s0">Bi</span><span class="syl s1">bi</span> <span class="syl s0">turnt</span></span>
     </button>
   </div>
-  <p class="nowords">Mit den eingestellten Buchstaben gibt es noch nicht genug Wörter. Bitte in den Eltern-Einstellungen (Zahnrad) Buchstaben hinzufügen.</p>
   <p class="parents">
     Für Eltern: Drei Spiele, von leicht nach schwer. <b>Rutsche:</b> Ihr Kind zieht Bibi über die Buchstaben einer Silbe
     und hört, wie sie zusammen klingen; aus den Silben entsteht ein Wort. <b>Wörter:</b> Wort lesen und das passende Bild antippen –
@@ -458,10 +455,7 @@
       „Bibi“ ist ein gelerntes Wort. Sätze mit „ein/eine“ kommen erst, wenn „ei“ bekannt ist.
     </p>
 
-    <h3>Bekannte Buchstaben <span class="count" id="wordCount"></span></h3>
-    <p>Es werden nur Wörter gezeigt, die ausschließlich aus diesen Buchstaben bestehen.</p>
-    <div class="chips" id="letterChips"></div>
-
+    <h3>Einstellungen <span class="count" id="wordCount"></span></h3>
     <label class="toggle"><input type="checkbox" id="digToggle"> au und ei sind bekannt (Maus, Eis, Ameise …)</label>
     <label class="toggle"><input type="checkbox" id="allToggle"> Alle Stufen sofort freigeben</label>
 
@@ -548,12 +542,18 @@ const RAW = [
   ['A', 'A|na|nas', '🍍', 'die'],
   ['A', 'Mo|ni|tor', '🖥️', 'der'],
   ['A', 'Ra|sen', 'svg:rasen', 'der'],
+  ['A', 'Do|se', '🥫', 'die'],
+  ['A', 'Ra|di|o', '📻', 'das'],
+  ['A', 'Di|no', '🦖', 'der'],
   ['B', 'Ast', 'svg:ast', 'der'],
   ['B', 'Nest', 'svg:nest', 'das'],
   ['B', 'Tor', '🥅', 'das'],
   ['B', 'Turm', '🗼', 'der'],
   ['B', 'Arm', '💪', 'der'],
   ['B', 'Tor|nis|ter', '🎒', 'der'],
+  ['B', 'Mond', '🌙', 'der'],
+  ['B', 'Rad', '🚲', 'das'],
+  ['B', 'Strand', '🏖️', 'der'],
   ['C', 'En|te', '🦆', 'die'],
   ['C', 'Tas|se', '☕', 'die'],
   ['C', 'Rat|te', '🐀', 'die'],
@@ -568,6 +568,7 @@ const RAW = [
   ['C', 'Mes|ser', '🔪', 'das'],
   ['C', 'Ot|ter', '🦦', 'der'],
   ['C', 'Mam|mut', '🦣', 'das'],
+  ['C', 'Erd|nuss', '🥜', 'die'],
   ['D', 'Maus', '🐭', 'die'],
   ['D', 'Eis', '🍦', 'das'],
   ['D', 'Mais', '🌽', 'der'],
@@ -577,7 +578,8 @@ const RAW = [
   ['D', 'Ei|mer', 'svg:eimer', 'der'],
   ['D', 'Au|to', '🚗', 'das'],
   ['D', 'Rei|ter', '🏇', 'der'],
-  ['D', 'Mau|er', '🧱', 'die']
+  ['D', 'Mau|er', '🧱', 'die'],
+  ['D', 'Dau|men', '👍', 'der']
 ];
 const WORDS = RAW.map(([stage, s, pic, art]) => {
   const syl = s.split('|');
@@ -588,7 +590,7 @@ const WORDS = RAW.map(([stage, s, pic, art]) => {
 const KEYS = {
   a: ['🐒', 'Affe'], e: ['🐘', 'Elefant'], i: ['🦔', 'Igel'], o: ['👂', 'Ohr'], u: ['🦉', 'Uhu'],
   m: ['🍉', 'Melone'], n: ['🦏', 'Nashorn'], r: ['🚀', 'Rakete'], s: ['🛋️', 'Sofa'], t: ['🐯', 'Tiger'],
-  b: ['🍌', 'Banane'], l: ['🦁', 'Löwe'], d: ['🦖', 'Dino'], f: ['🐟', 'Fisch'], g: ['🦒', 'Giraffe'],
+  b: ['🍌', 'Banane'], l: ['🦁', 'Löwe'], d: ['🐬', 'Delfin'], f: ['🐟', 'Fisch'], g: ['🦒', 'Giraffe'],
   h: ['🏠', 'Haus'], k: ['🐄', 'Kuh'], p: ['🐧', 'Pinguin'], w: ['🐳', 'Wal'], z: ['🦓', 'Zebra'],
   au: ['👁️', 'Auge'], ei: ['🐿️', 'Eichhörnchen']
 };
@@ -597,7 +599,7 @@ const KEYS = {
 // so the voice keeps the vowel short ("son" would often come out as "Sohn").
 const SAY = {
   son: 'sonn', tas: 'tass', rat: 'ratt', ten: 'tenn', mes: 'mess', ton: 'tonn', tan: 'tann',
-  en: 'enn', tor: 'torr', mons: 'monns', nis: 'niss', nas: 'nass', ot: 'ott', mam: 'mamm'
+  en: 'enn', tor: 'torr', mons: 'monns', nis: 'niss', nas: 'nass', ot: 'ott', mam: 'mamm', men: 'menn'
 };
 
 const tokens = (s) => s.match(/au|ei|ai|ie|./gi) || [];
@@ -606,16 +608,14 @@ const VOWELS = ['a', 'e', 'i', 'o', 'u', 'au', 'ei', 'ai', 'ie'];
 /* ================= saved state ================= */
 const KEY = 'bibi-lesen-v1';
 const ROUND = 8;
-function defaults() { return { w: {}, s: {}, seen: {}, dams: 0, letters: 'mastrieonu', dig: false, all: false, bad: [] }; }
+function defaults() { return { w: {}, s: {}, seen: {}, dams: 0, dig: false, all: false, bad: [] }; }
 let S = defaults();
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* fresh start */ }
+delete S.letters;   // old letter selection, no longer used
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode – fine */ } }
 const stat = (w) => S.w[w.word] || { n: 0, good: 0 };
 
-function lettersOk(w) {
-  if (w.stage === 'D' && !S.dig) return false;
-  return [...w.word.toLowerCase()].every((c) => S.letters.includes(c));
-}
+const lettersOk = (w) => w.stage !== 'D' || S.dig;
 
 function unlocked() {
   const u = new Set(['A', 'D']);
@@ -697,20 +697,26 @@ const SENTS = [
   ['Bi|bi ist rot.', 'color:#e53935', 'red'],
   ['Bi|bi ist ro|sa.', 'color:#f48fb1', 'pink'],
   ['Bi|bi tu|tet.', '📯', 'toot'],
+  ['Bi|bi re|det.', '💬', 'talk'],
   ['Bi|bi ist im Tor.', '🥅', 'in'],
   ['Bi|bi ist im Nest.', 'svg:nest', 'in', 'front'],
   ['Bi|bi ist im Turm.', '🗼', 'in'],
+  ['Bi|bi ist im Sand.', '🏖️', 'in'],
   ['Bi|bi isst To|ma|ten.', '🍅', 'eat'],
   ['Bi|bi isst Tor|te.', '🎂', 'eat'],
   ['Bi|bi isst A|na|nas.', '🍍', 'eat'],
   ['Bi|bi isst Ro|sen.', '🌹', 'eat'],
+  ['Bi|bi isst den Mond.', '🌙', 'eat'],
   ['Bi|bi isst Eis.', '🍦', 'eat'],
   ['Bi|bi isst Mais.', '🌽', 'eat'],
   ['Bi|bi ist ein Ot|ter.', '🦦', 'be'],
   ['Bi|bi ist ein Mam|mut.', '🦣', 'be'],
   ['Bi|bi ist ein Mons|ter.', '👾', 'be'],
+  ['Bi|bi ist ein Rad.', '🚲', 'be'],
+  ['Bi|bi ist ein Di|no.', '🦖', 'be'],
   ['Bi|bi ist ei|ne En|te.', '🦆', 'be'],
-  ['Bi|bi ist ei|ne Maus.', '🐭', 'be']
+  ['Bi|bi ist ei|ne Maus.', '🐭', 'be'],
+  ['Bi|bi ist ei|ne Do|se.', '🥫', 'be']
 ].map(([t, icon, act, opt]) => ({
   t, icon, act, opt,
   plain: t.replace(/\|/g, ''),
@@ -719,12 +725,8 @@ const SENTS = [
 }));
 
 const sstat = (s) => S.s[s.plain] || { n: 0, good: 0 };
-// "Bibi" is a learned word; everything else must be made of known letters (and ei/au only when switched on)
-function sentOk(s) {
-  const rest = s.plain.toLowerCase().replace(/^bibi /, '').replace(/[^a-zäöüß]/g, '');
-  if (/ei|au|ai/.test(rest) && !S.dig) return false;
-  return [...rest].every((c) => S.letters.includes(c));
-}
+// "Bibi" is a learned word; sentences with ei/au only once those are switched on
+const sentOk = (s) => S.dig || !/ei|au|ai/i.test(s.plain.replace(/^Bibi /, ''));
 function pickSentRound() {
   const pool = SENTS.filter(sentOk);
   if (!pool.length) return [];
@@ -988,7 +990,6 @@ function goHome() {
   gen++;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   Whistle.stop();
-  document.body.classList.toggle('nowords', !enoughWords());
   $('#modeWords').disabled = !enoughWords();
   $('#modeSlide').disabled = !readable().some((w) => w.syl.length > 1);
   $('#modeSent').disabled = !SENTS.some(sentOk);
@@ -1270,20 +1271,8 @@ function allSyllables() {
 }
 
 function renderParents() {
-  const lc = $('#letterChips');
-  lc.innerHTML = '';
-  'abcdefghijklmnopqrstuvwxyz'.split('').forEach((c) => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (S.letters.includes(c) ? ' on' : '');
-    b.textContent = c;
-    b.addEventListener('click', () => {
-      S.letters = S.letters.includes(c) ? S.letters.replace(c, '') : S.letters + c;
-      save(); renderParents();
-    });
-    lc.appendChild(b);
-  });
   const n = readable().length, all = WORDS.filter(lettersOk).length;
-  $('#wordCount').textContent = `– ${n} von ${all} passenden Wörtern freigeschaltet`;
+  $('#wordCount').textContent = `– ${n} von ${all} Wörtern freigeschaltet`;
   $('#digToggle').checked = S.dig;
   $('#allToggle').checked = S.all;
 
@@ -1711,6 +1700,14 @@ async function act(s) {
         await wait(420);
       }
       await wait(300);
+      break;
+    }
+    case 'talk': {
+      props.push(prop(s.icon, 'pop', cx + sz * 0.45, top + sz * 0.05, sz * 0.4));
+      const said = speak('Hallo! Ich bin Bibi!', 1);
+      for (let i = 0; i < 4; i++) { restart(wrap, 'chomp'); await wait(320); }
+      await said;
+      await wait(400);
       break;
     }
     case 'in': {
