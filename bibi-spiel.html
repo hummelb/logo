@@ -711,7 +711,8 @@
       Bibi liest dann nicht mit, weiter geht es mit ▶. Wenn Sie zugehört haben, tippen Sie am Ende auf 👍: Das Plakat bekommt eine Medaille 🏅.
     </p>
     <p>
-      <b>der die das</b>: Ein Wort steht da, mal in der Einzahl, mal in der Mehrzahl (das Bild zeigt dann mehrere Dinge).
+      <b>der die das</b>: Ein Wort steht da, mal in der Einzahl, mal in der Mehrzahl. Das Bild erscheint erst nach der richtigen Antwort, damit Ihr Kind das Wort wirklich liest
+      (Wörter wie „Otter“, die in Ein- und Mehrzahl gleich aussehen, kommen deshalb nur mit „ein/eine“).
       Ihr Kind tippt auf den passenden Artikel; die Knöpfe stehen jedes Mal in anderer Reihenfolge, damit es nicht die Position lernt.
       Ist „ei“ bekannt (Einstellung unten), kommen auch Aufgaben mit „ein“ oder „eine“ (nur Einzahl). 🔊 liest das Wort vor.
       Jede richtige Antwort belohnt Bibi mit einem von acht Kunststücken; nach 8 Wörtern ist der Damm fertig.
@@ -2591,9 +2592,12 @@ SVGPIC.rainbow = `<svg viewBox="0 0 200 110"><g fill="none" stroke-width="11">${
 function artPool() {
   const out = [];
   WORDS.filter(lettersOk).forEach((w) => {
-    out.push({ w, pl: false, kind: 'def', ans: w.art });
+    // the picture comes only after the answer, so the word alone must decide: "Otter" could be
+    // "der Otter" or "die Otter" – such words get no der/die/das question (die Ananas is fine either way)
+    const same = w.pl && w.pl.join('') === w.word;
+    if (!same || w.art === 'die') out.push({ w, pl: false, kind: 'def', ans: w.art });
     if (S.dig) out.push({ w, pl: false, kind: 'indef', ans: w.art === 'die' ? 'eine' : 'ein' });
-    if (w.pl) out.push({ w, pl: true, kind: 'def', ans: 'die' });
+    if (w.pl && !same) out.push({ w, pl: true, kind: 'def', ans: 'die' });
   });
   out.forEach((it) => {
     it.syl = it.pl ? it.w.pl : it.w.syl;
@@ -2627,9 +2631,7 @@ function nextArt() {
     it.syl.map((s, i) => `<span class="syl s${i % 2}">${s}</span>`).join('');
   restart(wEl, 'enter');
 
-  const pic = $('#artPic');
-  pic.className = 'artpic' + (it.pl ? ' many' : '');
-  pic.innerHTML = Array.from({ length: it.pl ? 3 : 1 }, () => `<span>${picHTML(it.w)}</span>`).join('');
+  $('#artPic').innerHTML = '';   // the picture comes after the answer, so the word must be read
   artResetActor();
 
   const cards = $('#artCards');
@@ -2654,7 +2656,7 @@ async function onArt(card, a) {
     card.classList.add('off');
     restart(card, 'nope');
     restart($('#artWrap .bibi'), 'no');
-    speak(it.pl && a !== 'die' ? 'Schau mal, es sind mehrere. Probier nochmal!' : rand(['Hmm, das passt nicht. Probier nochmal!', 'Nicht ganz. Probier nochmal!']));
+    speak(it.pl && a !== 'die' ? 'Achtung, das sind mehrere! Probier nochmal!' : rand(['Hmm, das passt nicht. Probier nochmal!', 'Nicht ganz. Probier nochmal!']));
     return;
   }
   lock = true;
@@ -2668,6 +2670,9 @@ async function onArt(card, a) {
   tones([523, 659, 784]);
   const slot = $('#artWord .aslot');
   slot.textContent = it.ans; slot.classList.add('filled');
+  const pic = $('#artPic');
+  pic.className = 'artpic' + (it.pl ? ' many' : '');
+  pic.innerHTML = Array.from({ length: it.pl ? 3 : 1 }, () => `<span>${picHTML(it.w)}</span>`).join('');
   const syls = [...$('#artWord').querySelectorAll('.syl')];
   syls.forEach((s) => s.classList.add('sing'));
   await speak(`${it.ans} ${it.word}!`);
