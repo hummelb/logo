@@ -317,9 +317,13 @@
   @keyframes fall { to { transform: translateY(110vh) rotate(var(--r)); } }
 
   /* ---------- stories ---------- */
-  .modes { display: grid; grid-template-columns: repeat(4, auto); }
+  .modes { display: grid; grid-template-columns: repeat(5, auto); }
+  @media (orientation: portrait) and (max-width: 900px) {
+    .modes { grid-template-columns: repeat(3, auto); }
+  }
   @media (orientation: portrait) and (max-width: 640px) {
-    .modes { grid-template-columns: repeat(2, auto); }
+    .modebtn { padding: 6px 2px; }
+    .modebtn .lb { font-size: 4.1vw; white-space: nowrap; }
     #start .mascot { width: clamp(110px, 32vw, 240px); }
   }
   .modebtn { position: relative; }
@@ -380,6 +384,8 @@
   .w2.sleep { animation: sleep 2.4s ease-in-out infinite; }
   @keyframes sleep { 50% { transform: scale(1.03, .96) rotate(-4deg); } }
   .w2.party { transform-origin: 50% 90%; animation: dance .8s ease-in-out infinite; }
+  .w2.flip { transform-origin: 50% 55%; animation: flip 1.1s ease-in-out; }
+  .w2.sway { animation: sway .5s ease-in-out 4 alternate; }
   .curtain { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; pointer-events: none; }
   .curtain::before, .curtain::after {
     content: ''; position: absolute; top: 0; bottom: 0; width: 51%;
@@ -437,6 +443,47 @@
   #kino { justify-content: flex-start; overflow-y: auto; }
   #kino h1 { font-size: clamp(28px, 8vw, 48px); }
 
+  /* ---------- der, die, das ---------- */
+  #modeArt { --c: #e57373; }
+  @media (orientation: landscape) { .modebtn { width: clamp(90px, 16vw, 160px); } }
+  .modebtn .arts { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(18px, 5.4vw, 30px); font-weight: bold; line-height: 1.05; }
+  .modebtn .arts b { background: #ffebee; border-radius: 10px; padding: 0 .35em; }
+  #artWord { cursor: default; }
+  .aslot {
+    display: inline-block; min-width: 2.1em; margin-right: .3em; text-align: center; color: #bcaaa4;
+    border-bottom: .07em dashed #bcaaa4; line-height: 1;
+  }
+  .aslot.filled { color: var(--ink); border-bottom-color: transparent; animation: popin .45s cubic-bezier(.3,1.6,.5,1); }
+  #artSay { font-size: 30px; }
+  #artStage { container-type: size; }
+  .artpic { position: absolute; left: 3%; width: 46%; top: 6%; bottom: 8%; display: flex; align-items: flex-end; justify-content: center; z-index: 1; pointer-events: none; }
+  .artpic > span { display: grid; place-items: end center; animation: popin .45s cubic-bezier(.3,1.6,.5,1) both; }
+  .artpic .emo { font-size: min(46cqh, 36cqw); line-height: 1; }
+  .artpic svg { width: min(48cqh, 38cqw); height: auto; display: block; }
+  .artpic.many > span + span { margin-left: -4%; }
+  .artpic.many > span:nth-child(2) { animation-delay: .08s; transform: translateY(-12%); }
+  .artpic.many > span:nth-child(3) { animation-delay: .16s; }
+  .artpic.many .emo { font-size: min(30cqh, 15cqw); }
+  .artpic.many svg { width: min(30cqh, 15cqw); }
+  #artActor { left: 74%; width: min(42%, 28vh, 210px); }
+  .card .atxt { font-size: calc(var(--cs) * .33); font-weight: bold; line-height: 1; }
+  .actor .wrap { position: relative; }
+  .wprop { position: absolute; transform: translate(-50%, -50%); line-height: 1; pointer-events: none; }
+  .wprop.crown { animation: crowndrop .7s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes crowndrop { from { transform: translate(-50%, -320%); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+  .wprop.balloon { transform-origin: 50% 100%; animation: popin .4s cubic-bezier(.3,1.6,.5,1) both; }
+  .wrap.jump3 { animation: jump3 1.3s ease-in-out; }
+  @keyframes jump3 { 0%, 33%, 66%, 100% { transform: none; } 16%, 49%, 82% { transform: translateY(-24%) scale(1.03, .97); } }
+  .wrap.spin { animation: spin 1.3s ease-in-out; }
+  @keyframes spin { to { transform: rotateY(720deg); } }
+  .wrap.balloon { animation: floaty 2.8s ease-in-out; }
+  @keyframes floaty { 0%, 100% { transform: none; } 40% { transform: translate(6%, -55%) rotate(6deg); } 65% { transform: translate(-6%, -60%) rotate(-6deg); } }
+  .wrap.bow { animation: bow 1.5s ease-in-out; }
+  @keyframes bow { 30%, 65% { transform: rotate(14deg) translateY(4%); } }
+  .wrap.party { transform-origin: 50% 90%; animation: dance .8s ease-in-out infinite; }
+  .wrap.tailslap { animation: tailslap .9s ease-in-out; }
+  @keyframes tailslap { 25% { transform: rotate(-12deg) translateY(-8%); } 50% { transform: rotate(4deg) translateY(2%); } 75% { transform: rotate(-6deg) translateY(-4%); } }
+
   @media (prefers-reduced-motion: reduce) {
     .mascot svg, .bibi .tail, .big-btn, #swim .sw { animation: none; }
   }
@@ -473,13 +520,17 @@
       <span class="lb" id="storyCount"></span>
       <span class="lock">🔒</span>
     </button>
+    <button class="modebtn" id="modeArt" aria-label="der, die, das">
+      <span class="ic"><span class="arts"><b>der</b><b>die</b><b>das</b></span></span>
+    </button>
   </div>
   <p class="parents">
-    Für Eltern: Vier Spiele, von leicht nach schwer. <b>Rutsche:</b> Ihr Kind zieht Bibi über die Buchstaben einer Silbe
+    Für Eltern: Vier Lesespiele, von leicht nach schwer, und ein Artikel-Spiel. <b>Rutsche:</b> Ihr Kind zieht Bibi über die Buchstaben einer Silbe
     und hört, wie sie zusammen klingen; aus den Silben entsteht ein Wort. <b>Wörter:</b> Wort lesen und das passende Bild antippen –
     die anderen Bilder sind ähnlich, damit Raten nicht klappt. <b>Sätze:</b> einen kurzen Satz lesen, das passende Bild antippen,
     und Bibi macht es vor. <b>Geschichten:</b> drei Sätze lesen, am Ende eine Frage – dann läuft
-    die Geschichte als Film und kommt ins Kino 🎬 (oben rechts). Einstellungen: Zahnrad unten rechts 2 Sekunden gedrückt halten.
+    die Geschichte als Film und kommt ins Kino 🎬 (oben rechts). <b>der die das:</b> Wort lesen und den passenden
+    Artikel antippen – zur Belohnung zeigt Bibi ein Kunststück. Einstellungen: Zahnrad unten rechts 2 Sekunden gedrückt halten.
   </p>
   <button class="round" id="albumBtn" aria-label="Meine Wörter">📖</button>
   <button class="round" id="kinoBtn" aria-label="Bibis Kino">🎬</button>
@@ -552,6 +603,27 @@
     </div>
     <div class="sarea"><div class="sstage" id="storyStage"></div></div>
     <div class="cards" id="storyCards"></div>
+  </div>
+</section>
+
+<!-- DER, DIE, DAS -->
+<section id="art" class="screen mode">
+  <div class="topbar">
+    <button class="round homeBtn" aria-label="Zurück zum Start">
+      <svg viewBox="0 0 100 100"><path d="M14 50 L50 16 L86 50 M26 40 V84 H74 V40" fill="none" stroke="#6d4c41" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="progress"></div>
+  </div>
+  <div class="game">
+    <div class="wordbox">
+      <div class="word" id="artWord"></div>
+      <button class="hintbtn" id="artSay" aria-label="Wort anhören">🔊</button>
+    </div>
+    <div class="stage" id="artStage">
+      <div class="artpic" id="artPic"></div>
+      <div class="actor" id="artActor"><div class="wrap" id="artWrap"></div></div>
+    </div>
+    <div class="cards" id="artCards"></div>
   </div>
 </section>
 
@@ -638,6 +710,12 @@
       <b>Selbst vorlesen</b> 📣: Nach dem Film kann Ihr Kind ihn noch einmal abspielen und dabei selbst laut vorlesen –
       Bibi liest dann nicht mit, weiter geht es mit ▶. Wenn Sie zugehört haben, tippen Sie am Ende auf 👍: Das Plakat bekommt eine Medaille 🏅.
     </p>
+    <p>
+      <b>der die das</b>: Ein Wort steht da, mal in der Einzahl, mal in der Mehrzahl (das Bild zeigt dann mehrere Dinge).
+      Ihr Kind tippt auf den passenden Artikel; die Knöpfe stehen jedes Mal in anderer Reihenfolge, damit es nicht die Position lernt.
+      Ist „ei“ bekannt (Einstellung unten), kommen auch Aufgaben mit „ein“ oder „eine“ (nur Einzahl). 🔊 liest das Wort vor.
+      Jede richtige Antwort belohnt Bibi mit einem von acht Kunststücken; nach 8 Wörtern ist der Damm fertig.
+    </p>
 
     <h3>Einstellungen <span class="count" id="wordCount"></span></h3>
     <label class="toggle"><input type="checkbox" id="digToggle"> au und ei sind bekannt (Maus, Eis, Ameise …)</label>
@@ -713,61 +791,61 @@ const SVGPIC = {
   eimer: `<svg viewBox="0 0 100 100"><path d="M22 36 Q50 -6 78 36" fill="none" stroke="#546e7a" stroke-width="4"/><path d="M22 36 L30 86 Q50 93 70 86 L78 36 Z" fill="#42a5f5" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="36" rx="28" ry="7" fill="#90caf9" stroke="#1565c0" stroke-width="3"/></svg>`
 };
 
-// [stage, syllables, picture, article]
+// [stage, syllables, picture, article, plural syllables ('=' same as singular; none: no plural / umlaut)]
 // A: open syllables, B: closed syllables, C: double consonants, D: au / ei (parent switch)
 const RAW = [
-  ['A', 'O|ma', '👵', 'die'],
-  ['A', 'Ma|ma', '👩', 'die'],
-  ['A', 'Ro|se', '🌹', 'die'],
-  ['A', 'Na|se', '👃', 'die'],
-  ['A', 'No|te', '🎵', 'die'],
-  ['A', 'To|ma|te', '🍅', 'die'],
-  ['A', 'Si|re|ne', '🚨', 'die'],
-  ['A', 'A|na|nas', '🍍', 'die'],
-  ['A', 'Mo|ni|tor', '🖥️', 'der'],
+  ['A', 'O|ma', '👵', 'die', 'O|mas'],
+  ['A', 'Ma|ma', '👩', 'die', 'Ma|mas'],
+  ['A', 'Ro|se', '🌹', 'die', 'Ro|sen'],
+  ['A', 'Na|se', '👃', 'die', 'Na|sen'],
+  ['A', 'No|te', '🎵', 'die', 'No|ten'],
+  ['A', 'To|ma|te', '🍅', 'die', 'To|ma|ten'],
+  ['A', 'Si|re|ne', '🚨', 'die', 'Si|re|nen'],
+  ['A', 'A|na|nas', '🍍', 'die', '='],
+  ['A', 'Mo|ni|tor', '🖥️', 'der', 'Mo|ni|to|re'],
   ['A', 'Ra|sen', 'svg:rasen', 'der'],
-  ['A', 'Do|se', '🥫', 'die'],
-  ['A', 'Ra|di|o', '📻', 'das'],
-  ['A', 'Di|no', '🦖', 'der'],
+  ['A', 'Do|se', '🥫', 'die', 'Do|sen'],
+  ['A', 'Ra|di|o', '📻', 'das', 'Ra|di|os'],
+  ['A', 'Di|no', '🦖', 'der', 'Di|nos'],
   ['B', 'Ast', 'svg:ast', 'der'],
-  ['B', 'Nest', 'svg:nest', 'das'],
-  ['B', 'Tor', '🥅', 'das'],
+  ['B', 'Nest', 'svg:nest', 'das', 'Nes|ter'],
+  ['B', 'Tor', '🥅', 'das', 'To|re'],
   ['B', 'Turm', '🗼', 'der'],
-  ['B', 'Arm', '💪', 'der'],
-  ['B', 'Tor|nis|ter', '🎒', 'der'],
-  ['B', 'Mond', '🌙', 'der'],
+  ['B', 'Arm', '💪', 'der', 'Ar|me'],
+  ['B', 'Tor|nis|ter', '🎒', 'der', '='],
+  ['B', 'Mond', '🌙', 'der', 'Mon|de'],
   ['B', 'Rad', '🚲', 'das'],
   ['B', 'Strand', '🏖️', 'der'],
-  ['C', 'En|te', '🦆', 'die'],
-  ['C', 'Tas|se', '☕', 'die'],
-  ['C', 'Rat|te', '🐀', 'die'],
-  ['C', 'Son|ne', '☀️', 'die'],
+  ['C', 'En|te', '🦆', 'die', 'En|ten'],
+  ['C', 'Tas|se', '☕', 'die', 'Tas|sen'],
+  ['C', 'Rat|te', '🐀', 'die', 'Rat|ten'],
+  ['C', 'Son|ne', '☀️', 'die', 'Son|nen'],
   ['C', 'Nuss', '🌰', 'die'],
-  ['C', 'Tor|te', '🎂', 'die'],
-  ['C', 'Mons|ter', '👾', 'das'],
-  ['C', 'Ton|ne', '🛢️', 'die'],
+  ['C', 'Tor|te', '🎂', 'die', 'Tor|ten'],
+  ['C', 'Mons|ter', '👾', 'das', '='],
+  ['C', 'Ton|ne', '🛢️', 'die', 'Ton|nen'],
   ['C', 'Mann', '👨', 'der'],
-  ['C', 'Tan|ne', '🌲', 'die'],
+  ['C', 'Tan|ne', '🌲', 'die', 'Tan|nen'],
   ['C', 'Ten|nis', '🎾', 'das'],
-  ['C', 'Mes|ser', '🔪', 'das'],
-  ['C', 'Ot|ter', '🦦', 'der'],
-  ['C', 'Mam|mut', '🦣', 'das'],
+  ['C', 'Mes|ser', '🔪', 'das', '='],
+  ['C', 'Ot|ter', '🦦', 'der', '='],
+  ['C', 'Mam|mut', '🦣', 'das', 'Mam|muts'],
   ['C', 'Erd|nuss', '🥜', 'die'],
   ['D', 'Maus', '🐭', 'die'],
   ['D', 'Eis', '🍦', 'das'],
   ['D', 'Mais', '🌽', 'der'],
-  ['D', 'Ei', '🥚', 'das'],
+  ['D', 'Ei', '🥚', 'das', 'Ei|er'],
   ['D', 'Reis', '🍚', 'der'],
-  ['D', 'A|mei|se', '🐜', 'die'],
-  ['D', 'Ei|mer', 'svg:eimer', 'der'],
-  ['D', 'Au|to', '🚗', 'das'],
-  ['D', 'Rei|ter', '🏇', 'der'],
-  ['D', 'Mau|er', '🧱', 'die'],
-  ['D', 'Dau|men', '👍', 'der']
+  ['D', 'A|mei|se', '🐜', 'die', 'A|mei|sen'],
+  ['D', 'Ei|mer', 'svg:eimer', 'der', '='],
+  ['D', 'Au|to', '🚗', 'das', 'Au|tos'],
+  ['D', 'Rei|ter', '🏇', 'der', '='],
+  ['D', 'Mau|er', '🧱', 'die', 'Mau|ern'],
+  ['D', 'Dau|men', '👍', 'der', '=']
 ];
-const WORDS = RAW.map(([stage, s, pic, art]) => {
+const WORDS = RAW.map(([stage, s, pic, art, p]) => {
   const syl = s.split('|');
-  return { stage, syl, word: syl.join(''), pic, art };
+  return { stage, syl, word: syl.join(''), pic, art, pl: p ? (p === '=' ? syl : p.split('|')) : null };
 });
 
 // Key-word pictures ("M wie Melone"), chosen so that none of them is a target word.
@@ -792,7 +870,7 @@ const VOWELS = ['a', 'e', 'i', 'o', 'u', 'au', 'ei', 'ai', 'ie'];
 /* ================= saved state ================= */
 const KEY = 'bibi-lesen-v1';
 const ROUND = 8;
-function defaults() { return { w: {}, s: {}, st: {}, seen: {}, dams: 0, dig: false, all: false, bad: [] }; }
+function defaults() { return { w: {}, s: {}, st: {}, a: {}, seen: {}, dams: 0, dig: false, all: false, bad: [] }; }
 let S = defaults();
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* fresh start */ }
 delete S.letters;   // old letter selection, no longer used
@@ -1179,6 +1257,7 @@ function goHome() {
   $('#modeSlide').disabled = !readable().some((w) => w.syl.length > 1);
   $('#modeSent').disabled = !SENTS.some(sentOk);
   $('#modeStory').disabled = !storyUnlocked();
+  $('#modeArt').disabled = !artPool().length;
   const sp = STORIES.filter(storyOk);
   $('#storyCount').textContent = `${sp.filter((x) => stst(x).n > 0).length} / ${sp.length}`;
   show('start');
@@ -1221,6 +1300,12 @@ const MODES = {
     screen: 'story', pick: () => { story = pickStory(); return story ? [story] : []; }, next: () => storyBegin(),
     intro: 'Jetzt lesen wir eine ganze Geschichte! Lies jeden Satz und tipp auf das passende Bild. Am Ende zeige ich dir einen Film!',
     again: ['Eine neue Geschichte!', 'Lies mir eine Geschichte vor!', 'Los geht\'s!']
+  },
+  art: {
+    screen: 'art', pick: () => pickArtRound(), next: () => nextArt(),
+    intro: () => 'Lies das Wort. Welches kleine Wort passt davor: der, die oder das?' +
+      (S.dig ? ' Manchmal auch: ein oder eine.' : '') + ' Tipp auf das richtige! Dann zeige ich dir ein Kunststück.',
+    again: ['Der, die, das – los geht\'s!', 'Zeig mir, was du weißt!', 'Auf geht\'s!']
   }
 };
 
@@ -1242,10 +1327,12 @@ async function startMode(m) {
     sIdx = 0; storyProgress(); buildStage($('#storyStage'));
     $('#storySent').innerHTML = ''; $('#storyPrev').innerHTML = ''; $('#storyCards').innerHTML = '';
   }
+  if (m === 'art') { $('#artWord').innerHTML = ''; $('#artCards').innerHTML = ''; $('#artPic').innerHTML = ''; artResetActor(); }
   const first = !S.seen[m];
   S.seen[m] = true; save();
   await wait(300);
-  await speak(first ? MODES[m].intro : rand(MODES[m].again || ['Los geht\'s!', 'Hilfst du mir wieder?', 'Auf geht\'s, wir bauen!']));
+  const intro = typeof MODES[m].intro === 'function' ? MODES[m].intro() : MODES[m].intro;
+  await speak(first ? intro : rand(MODES[m].again || ['Los geht\'s!', 'Hilfst du mir wieder?', 'Auf geht\'s, wir bauen!']));
   if (g !== gen) return;
   MODES[m].next();
 }
@@ -1497,6 +1584,7 @@ function renderParents() {
     ` Gelesene Sätze: ${sSeen.length}.` +
     ` Geschichten: ${STORIES.filter((x) => stst(x).n > 0).length} von ${STORIES.filter(storyOk).length}` +
     `, selbst vorgelesen: ${STORIES.filter((x) => stst(x).aloud > 0).length}.` +
+    ` Artikel-Aufgaben: ${Object.keys(S.a).length} geübt, davon sicher (3× auf Anhieb): ${Object.values(S.a).filter((x) => x.good >= 3).length}.` +
     (due.length || sDue.length ? ` Wird wiederholt: ${[...due, ...sDue].join(', ')}.` : '');
 }
 
@@ -1504,7 +1592,7 @@ $('#digToggle').addEventListener('change', (e) => { S.dig = e.target.checked; sa
 $('#allToggle').addEventListener('change', (e) => { S.all = e.target.checked; save(); renderParents(); });
 $('#resetBtn').addEventListener('click', () => {
   if (!confirm('Wirklich allen Fortschritt löschen? Die Einstellungen bleiben erhalten.')) return;
-  S.w = {}; S.s = {}; S.st = {}; S.dams = 0; save(); renderParents();
+  S.w = {}; S.s = {}; S.st = {}; S.a = {}; S.dams = 0; save(); renderParents();
 });
 
 // hold the gear for 2 seconds – children rarely do that by accident
@@ -1844,14 +1932,14 @@ function iconHTML(icon) {
   return `<span class="emo">${icon}</span>`;
 }
 
-function prop(txt, cls, x, y, size, vars = {}) {
+function prop(txt, cls, x, y, size, vars = {}, host = $('#stage')) {
   const p = document.createElement('div');
   p.className = 'prop ' + cls;
   if (txt.startsWith('svg:')) { p.innerHTML = SVGPIC[txt.slice(4)]; p.style.width = p.style.height = size + 'px'; }
   else p.textContent = txt;
   p.style.left = x - size / 2 + 'px'; p.style.top = y - size / 2 + 'px'; p.style.fontSize = size + 'px';
   for (const k in vars) p.style.setProperty(k, vars[k]);
-  $('#stage').appendChild(p);
+  host.appendChild(p);
   return p;
 }
 
@@ -2055,6 +2143,74 @@ const STORIES = [
         ['fx', 'bibi', 'party'], ['fx', 'maus', 'party'], ['float', 'bibi', '💖', 5], ['snd', 'fanfare'], ['wait', 1300]] }
     ],
     q: { say: 'Mit wem hat Bibi das Eis gegessen?', pic: '🐭', wrong: ['🐜', '🦆'] }
+  },
+  {
+    id: 'dino', poster: '🦖',
+    steps: [
+      { t: 'Der Di|no rennt.', pic: '🦖', wrong: ['🦣', '🐀'], ops: [
+        ['add', 'dino', '🦖', 118, 4, 34], ['go', 'dino', 68, 4, 1600], ['snd', 'run'], ['snd', 'growl'], ['wait', 1650],
+        ['fx', 'dino', 'jump'], ['snd', 'growl'], ['wait', 700]] },
+      { t: 'Bi|bi rennt in den Turm.', pic: '🗼', wrong: ['🥅', '🌲'], ops: [
+        ['add', 'turm', '🗼', 22, 3, 78, 'back'], ['wait', 400], ['bibi', -15, 6, 30], ['go', 'bibi', 22, 6, 1100], ['snd', 'run'], ['wait', 1150],
+        ['go', 'bibi', 22, 50, 700, 24], ['wait', 750], ['fx', 'bibi', 'shiver'], ['say', 'Hilfe, ein Dino!']] },
+      { t: 'Der Di|no isst Ro|sen.', pic: '🦖 🌹', wrong: ['🦖 🍅', '🦣 🌹'], ops: [
+        ['add', 'rosen', '🌹🌹', 52, 3, 13, 'front'], ['fx', 'rosen', 'pop'], ['snd', 'yay'], ['wait', 500],
+        ['go', 'dino', 63, 4, 700], ['wait', 750], ['eat', 'rosen', ['dino']], ['fx', 'dino', 'party'],
+        ['say', 'Oh! Der Dino ist lieb!'], ['go', 'bibi', 42, 6, 900, 30], ['wait', 950],
+        ['fx', 'bibi', 'party'], ['float', 'bibi', '💖', 5], ['snd', 'fanfare'], ['wait', 1300]] }
+    ],
+    q: { say: 'Was hat der Dino gegessen?', pic: '🌹', wrong: ['🍅', '🎂'] }
+  },
+  {
+    id: 'konzert', poster: '📯',
+    steps: [
+      { t: 'Bi|bi tu|tet.', pic: '📯', wrong: ['💬', '🎶'], ops: [
+        ['bibi', 30, 6, 42], ['fx', 'bibi', 'pop'], ['wait', 400], ['add', 'horn', '📯', 44, 18, 17, 'front'], ['fx', 'horn', 'pop'], ['wait', 300],
+        ['snd', 'toot'], ['fx', 'bibi', 'chomp'], ['wait', 450], ['fx', 'bibi', 'chomp'], ['wait', 450], ['fx', 'bibi', 'chomp'], ['wait', 700]] },
+      { t: 'Da sind Rat|ten.', pic: '🐀', wrong: ['🦆', '🦦'], ops: [
+        ['add', 'a1', '🐀', 112, 3, 24], ['add', 'a2', '🐀', 130, 3, 20], ['go', 'a1', 64, 3, 1500], ['go', 'a2', 84, 3, 1500], ['snd', 'run'], ['wait', 1550],
+        ['fx', 'a1', 'bob'], ['fx', 'a2', 'bob'], ['say', 'Piep, piep!']] },
+      { t: 'Rat|ten sum|men.', pic: '🐀 🎶', wrong: ['🦆 🎶', '🐀 🤸'], ops: [
+        ['fx', 'a1', 'sway'], ['fx', 'a2', 'sway'], ['snd', 'hum'], ['float', 'a1', '🎵', 4], ['float', 'a2', '🎶', 4], ['wait', 2300],
+        ['snd', 'toot'], ['fx', 'bibi', 'party'], ['fx', 'a1', 'party'], ['fx', 'a2', 'party'], ['float', 'bibi', '🎶', 4], ['wait', 1300],
+        ['snd', 'fanfare'], ['wait', 1300]] }
+    ],
+    q: { say: 'Wer hat mit Bibi gesummt?', pic: '🐀', wrong: ['🦆', '🦦'] }
+  },
+  {
+    id: 'tor', poster: '⚽',
+    steps: [
+      { t: 'Bi|bi ist im Tor.', pic: '🥅', wrong: ['🗼', '🌲'], ops: [
+        ['add', 'tor', '🥅', 20, 3, 42, 'back'], ['wait', 400], ['bibi', 20, 5, 30], ['fx', 'bibi', 'pop'], ['snd', 'yay'], ['wait', 400],
+        ['fx', 'bibi', 'jump'], ['wait', 700]] },
+      { t: 'Da sind Ot|ter.', pic: '🦦', wrong: ['🦆', '🐀'], ops: [
+        ['add', 'o1', '🦦', 112, 3, 26], ['add', 'o2', '🦦', 130, 3, 22], ['add', 'ball', '⚽', 104, 3, 11],
+        ['go', 'ball', 58, 3, 1500], ['go', 'o1', 68, 3, 1500], ['go', 'o2', 86, 3, 1500], ['snd', 'run'], ['wait', 1550],
+        ['fx', 'o1', 'bob'], ['fx', 'o2', 'bob'], ['say', 'Hallo, Otter!']] },
+      { t: 'Ot|ter tur|nen.', pic: '🦦 🤸', wrong: ['🐀 🤸', '🦦 🎶'], ops: [
+        ['snd', 'kick'], ['fx', 'bibi', 'jump'], ['go', 'ball', 10, 12, 650], ['wait', 750],
+        ['snd', 'whistle'], ['say', 'Tor!'],
+        ['fx', 'o1', 'flip'], ['fx', 'o2', 'flip'], ['snd', 'fanfare'], ['wait', 1200],
+        ['fx', 'o1', 'flip'], ['fx', 'o2', 'flip'], ['float', 'o1', '⭐', 4], ['wait', 1200],
+        ['fx', 'bibi', 'party'], ['fx', 'o1', 'party'], ['fx', 'o2', 'party'], ['wait', 1200]] }
+    ],
+    q: { say: 'Wo war Bibi?', pic: '🥅', wrong: ['🗼', '🏖️'] }
+  },
+  {
+    id: 'auto', poster: '🚗', dig: true,
+    steps: [
+      { t: 'Bi|bi ist im Au|to.', pic: '🚗', wrong: ['🚲', '🛢️'], ops: [
+        ['bibi', -20, 11, 26], ['add', 'auto', '🚗', -20, 2, 32, 'front'], ['wait', 100],
+        ['go', 'bibi', 30, 11, 1600], ['go', 'auto', 30, 2, 1600], ['snd', 'honk'], ['wait', 1650], ['fx', 'auto', 'bob'], ['wait', 500]] },
+      { t: 'Da ist ei|ne A|mei|se.', pic: '🐜', wrong: ['🐭', '🦆'], ops: [
+        ['add', 'ameise', '🐜', 112, 3, 15], ['go', 'ameise', 74, 3, 1500], ['snd', 'run'], ['wait', 1550],
+        ['fx', 'ameise', 'bob'], ['snd', 'honk'], ['say', 'Hallo, Ameise!']] },
+      { t: 'A|mei|se ist im Au|to.', pic: '🐜 🚗', wrong: ['🐭 🚗', '🐜 🚲'], ops: [
+        ['go', 'ameise', 40, 20, 900], ['wait', 950], ['fx', 'ameise', 'jump'], ['snd', 'yay'], ['wait', 600],
+        ['go', 'bibi', 70, 11, 1800], ['go', 'auto', 70, 2, 1800], ['go', 'ameise', 80, 20, 1800], ['snd', 'run'], ['wait', 1850],
+        ['snd', 'honk'], ['fx', 'auto', 'bob'], ['fx', 'bibi', 'party'], ['fx', 'ameise', 'party'], ['float', 'auto', '💖', 5], ['wait', 1500]] }
+    ],
+    q: { say: 'Wer ist mit Bibi Auto gefahren?', pic: '🐜', wrong: ['🐭', '🦆'] }
   }
 ];
 STORIES.forEach((st) => st.steps.forEach((x) => {
@@ -2089,7 +2245,11 @@ const SND = {
   fanfare() { tones([523, 659, 784, 1047, 784, 1047], 0.14); },
   twinkle() { tones([1319, 1568, 2093, 1568, 2093], 0.1); },
   hum() { tones([392, 330, 392, 330, 294, 330, 262], 0.32, 'triangle'); },
-  chomp() { knock(2.2); }
+  chomp() { knock(2.2); },
+  toot() { tones([392, 392, 523, 392, 523, 659], 0.2, 'sawtooth'); },
+  honk() { tones([440, 349], 0.13, 'square'); setTimeout(() => tones([440, 349], 0.13, 'square'), 380); },
+  kick() { knock(1.6); },
+  whistle() { tones([1760, 1568, 1760, 1568, 1760], 0.07, 'square'); }
 };
 
 /* ----- the stage ----- */
@@ -2420,12 +2580,223 @@ function showKino(newId = null, fresh = false) {
   if (fresh) speak('Das ist dein Kino! Tipp auf ein Plakat, dann läuft der Film.');
 }
 
+/* ================= der, die, das ================= */
+/* A word is shown (singular, or plural with several pictures); the child taps the article. Buttons are shuffled
+   every time. ein/eine only in the singular, and only once "ei" is known. Every right answer: a beaver trick. */
+$('#artWrap').innerHTML = BIBI;
+SVGPIC.log = LOG_SVG;
+SVGPIC.rainbow = `<svg viewBox="0 0 200 110"><g fill="none" stroke-width="11">${['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa']
+  .map((c, i) => `<path d="M${10 + i * 11} 105 A${90 - i * 11} ${90 - i * 11} 0 0 1 ${190 - i * 11} 105" stroke="${c}"/>`).join('')}</g></svg>`;
+
+function artPool() {
+  const out = [];
+  WORDS.filter(lettersOk).forEach((w) => {
+    out.push({ w, pl: false, kind: 'def', ans: w.art });
+    if (S.dig) out.push({ w, pl: false, kind: 'indef', ans: w.art === 'die' ? 'eine' : 'ein' });
+    if (w.pl) out.push({ w, pl: true, kind: 'def', ans: 'die' });
+  });
+  out.forEach((it) => {
+    it.syl = it.pl ? it.w.pl : it.w.syl;
+    it.word = it.syl.join('');
+    it.key = `${it.kind}:${it.pl ? 'pl' : 'sg'}:${it.w.word}`;
+  });
+  return out;
+}
+const astat = (it) => S.a[it.key] || { n: 0, good: 0 };
+// every answer comes about equally often, so "die" (many words, all plurals) is no safe guess
+function pickArtRound() {
+  const pool = artPool();
+  if (!pool.length) return [];
+  const count = {};
+  pool.forEach((it) => { count[it.ans] = (count[it.ans] || 0) + 1; });
+  return buildRound(pool, (it) => 1 / count[it.ans] / (1 + Math.min(3, astat(it).good)), (it) => astat(it).due);
+}
+
+function artResetActor() {
+  const w = $('#artWrap');
+  w.className = 'wrap';
+  w.querySelectorAll('.wprop').forEach((p) => p.remove());
+  $('#artStage').querySelectorAll('.prop').forEach((p) => p.remove());
+}
+
+function nextArt() {
+  cur = round[idx]; wrong = 0;
+  const it = cur, wEl = $('#artWord'), slotLen = it.kind === 'indef' ? 4 : 3;
+  wEl.style.setProperty('--len', it.word.length + slotLen + 1);
+  wEl.innerHTML = `<span class="aslot" style="min-width:${slotLen * 0.62}em">?</span>` +
+    it.syl.map((s, i) => `<span class="syl s${i % 2}">${s}</span>`).join('');
+  restart(wEl, 'enter');
+
+  const pic = $('#artPic');
+  pic.className = 'artpic' + (it.pl ? ' many' : '');
+  pic.innerHTML = Array.from({ length: it.pl ? 3 : 1 }, () => `<span>${picHTML(it.w)}</span>`).join('');
+  artResetActor();
+
+  const cards = $('#artCards');
+  cards.classList.remove('done');
+  cards.innerHTML = '';
+  shuffle(it.kind === 'indef' ? ['ein', 'eine'] : ['der', 'die', 'das']).forEach((a) => {
+    const c = document.createElement('button');
+    c.className = 'card'; c.innerHTML = `<span class="atxt">${a}</span>`;
+    c.setAttribute('aria-label', a);
+    c.addEventListener('click', () => onArt(c, a));
+    cards.appendChild(c);
+  });
+  plop();
+  lock = false;
+}
+
+async function onArt(card, a) {
+  if (lock || card.classList.contains('off')) return;
+  const it = cur;
+  if (a !== it.ans) {
+    wrong++;
+    card.classList.add('off');
+    restart(card, 'nope');
+    restart($('#artWrap .bibi'), 'no');
+    speak(it.pl && a !== 'die' ? 'Schau mal, es sind mehrere. Probier nochmal!' : rand(['Hmm, das passt nicht. Probier nochmal!', 'Nicht ganz. Probier nochmal!']));
+    return;
+  }
+  lock = true;
+  const g = gen, st = astat(it);
+  st.n++;
+  if (wrong === 0) { st.good++; st.due = false; } else st.due = true;
+  S.a[it.key] = st; save();
+  card.classList.add('right');
+  $('#artCards').classList.add('done');
+  sparkle(card);
+  tones([523, 659, 784]);
+  const slot = $('#artWord .aslot');
+  slot.textContent = it.ans; slot.classList.add('filled');
+  const syls = [...$('#artWord').querySelectorAll('.syl')];
+  syls.forEach((s) => s.classList.add('sing'));
+  await speak(`${it.ans} ${it.word}!`);
+  syls.forEach((s) => s.classList.remove('sing'));
+  if (g !== gen) return;
+  await celebrate();
+  if (g !== gen) return;
+  speak(rand(['Super!', 'Toll!', 'Richtig!', 'Prima!', 'Klasse!', 'Genau!']));
+  idx++; knock(); renderProgress(idx - 1);
+  await wait(900);
+  if (g !== gen) return;
+  if (idx < round.length) nextArt(); else finale();
+}
+
+/* ----- eight beaver tricks; c: the stage, Bibi's centre x, top, width and height in px ----- */
+// emoji rising from Bibi (fx, fy: where on Bibi, as a fraction of her width / height)
+function burst(c, emos, n, every, fx = 0.5, fy = 0.3) {
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const p = prop(rand(emos), 'float', c.cx + (fx - 0.5) * c.sz, c.top + fy * c.h, c.sz * 0.2, { '--dx': (Math.random() * 140 - 70) + 'px' }, c.host);
+      setTimeout(() => p.remove(), 1700);
+    }, i * every);
+  }
+}
+// something Bibi holds or wears, so it moves with her
+function wprop(html, cls, left, top, size) {
+  const p = document.createElement('div');
+  p.className = 'wprop ' + cls; p.innerHTML = html;
+  p.style.left = left; p.style.top = top; p.style.fontSize = size + 'px';
+  $('#artWrap').appendChild(p);
+  return p;
+}
+const BALLOON = `<svg viewBox="0 0 60 140" width="100%" height="100%">
+  <path d="M30 70 Q22 92 33 112 T30 140" stroke="#78909c" stroke-width="2" fill="none"/>
+  <ellipse cx="30" cy="34" rx="25" ry="31" fill="#ef5350"/><path d="M25 63 H35 L30 71 Z" fill="#c62828"/>
+  <ellipse cx="21" cy="23" rx="5" ry="10" fill="#fff" opacity=".5" transform="rotate(20 21 23)"/></svg>`;
+
+const TRICKS = [
+  async function hearts(c) {   // hops for joy, hearts rise
+    restart(c.wrap, 'jump3'); tones([523, 659, 784, 1047], 0.12);
+    burst(c, ['💖', '💕', '💗'], 9, 140, 0.5, 0.2);
+    await wait(1800);
+  },
+  async function somersault(c) {   // a flip with stars
+    restart(c.wrap, 'flip'); tones([392, 523, 659, 784, 1047], 0.12);
+    burst(c, ['⭐', '✨', '🌟'], 8, 110, 0.5, 0.5);
+    await wait(1500);
+  },
+  async function tailSplash(c) {   // slaps her tail, water sprays up
+    restart(c.wrap, 'tailslap');
+    for (const t of [220, 650]) {
+      setTimeout(() => { slap(); burst(c, ['💧', '💦'], 6, 40, 0.8, 0.8); }, t);
+    }
+    await wait(1700);
+  },
+  async function dance(c) {   // dances to a little tune
+    c.wrap.classList.add('party');
+    tones([523, 659, 784, 659, 523, 659, 784, 1047], 0.2, 'triangle');
+    burst(c, ['🎶', '🎵'], 8, 240, 0.5, 0.15);
+    await wait(2300);
+  },
+  async function balloon(c) {   // a balloon lifts her up and lets her down again
+    const bw = 0.4 * c.sz, bh = bw * 140 / 60;
+    const b = wprop(BALLOON, 'balloon', 0.68 * c.sz - bw / 2 + 'px', 0.64 * c.h - bh + 'px', 10);
+    b.style.width = bw + 'px'; b.style.height = bh + 'px'; b.style.transform = 'none';
+    tones([523, 784], 0.12);
+    await wait(500);
+    restart(c.wrap, 'balloon'); tones([523, 587, 659, 698, 784, 880, 988, 1047], 0.16);
+    await wait(2900);
+  },
+  async function gnaw(c) {   // gnaws a log down to nothing
+    const fs = c.sz * 0.55, fy = c.top + c.h * 0.74;
+    const log = prop('svg:log', 'pop front', c.cx, fy, fs, {}, c.host);
+    await wait(500);
+    log.classList.remove('pop');   // the pop-in animation would otherwise pin the transform
+    for (let i = 1; i <= 4; i++) {
+      restart(c.wrap, 'chomp'); knock(2.2);
+      log.style.transform = `scale(${1 - i * 0.22})`;
+      for (let j = 0; j < 4; j++) {   // wood chips
+        const chip = prop('', 'fall front', c.cx + (Math.random() - 0.5) * fs * 0.8, fy, 6, { '--dy': c.h * 0.25 + 'px' }, c.host);
+        Object.assign(chip.style, { width: '7px', height: '5px', background: rand(['#a1785a', '#d7a86e', '#8d6e63']), borderRadius: '2px' });
+        setTimeout(() => chip.remove(), 800);
+      }
+      await wait(380);
+    }
+    log.style.opacity = 0;
+    restart(c.wrap, 'jump3'); tones([523, 659, 784], 0.12);
+    await wait(1300);
+  },
+  async function rainbow(c) {   // spins round in front of a rainbow
+    const rs = c.sz * 1.6;
+    prop('svg:rainbow', 'pop behind', c.cx, c.top + c.h * 0.95 - rs * 0.27, rs, {}, c.host);
+    await wait(300);
+    restart(c.wrap, 'spin'); tones([523, 659, 784, 1047, 1319], 0.13);
+    burst(c, ['✨'], 6, 160, 0.5, 0.4);
+    await wait(1900);
+  },
+  async function crown(c) {   // a crown lands on her head, she bows
+    wprop('👑', 'crown', '50%', '7%', c.sz * 0.3);
+    tones([784, 1047], 0.1);
+    await wait(750);
+    restart(c.wrap, 'bow'); tones([523, 659, 784, 1047, 784, 1047], 0.14);
+    confetti(40);
+    await wait(1700);
+  }
+];
+let trickBag = [], lastTrick = -1;
+async function celebrate() {
+  if (!trickBag.length) {   // all eight in a random order, then the next eight
+    trickBag = shuffle(TRICKS.map((_, i) => i));
+    if (trickBag[0] === lastTrick) trickBag.push(trickBag.shift());
+  }
+  lastTrick = trickBag.shift();
+  const host = $('#artStage'), st = host.getBoundingClientRect(), a = $('#artActor').getBoundingClientRect();
+  artResetActor();
+  await TRICKS[lastTrick]({ wrap: $('#artWrap'), host, cx: a.left - st.left + a.width / 2, top: a.top - st.top, sz: a.width, h: a.height });
+  artResetActor();
+}
+
+$('#artSay').addEventListener('click', () => { if (!lock && mode === 'art' && cur) speak(cur.word); });
+$('#artActor').addEventListener('click', () => { if (!lock) { restart($('#artWrap'), 'chomp'); slap(); } });
+
 /* ================= wiring ================= */
 $('#storyHint').addEventListener('click', () => sentHintStep($('#storySent')));
 $('#modeWords').addEventListener('click', () => startMode('words'));
 $('#modeSlide').addEventListener('click', () => startMode('slide'));
 $('#modeSent').addEventListener('click', () => startMode('sent'));
 $('#modeStory').addEventListener('click', () => startMode('story'));
+$('#modeArt').addEventListener('click', () => startMode('art'));
 $('#kinoBtn').addEventListener('click', () => showKino());
 document.querySelectorAll('.homeBtn').forEach((b) => b.addEventListener('click', goHome));
 $('#doneBtn').addEventListener('click', goHome);
