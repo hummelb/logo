@@ -2212,6 +2212,44 @@ const STORIES = [
         ['snd', 'honk'], ['fx', 'auto', 'bob'], ['fx', 'bibi', 'party'], ['fx', 'ameise', 'party'], ['float', 'auto', '💖', 5], ['wait', 1500]] }
     ],
     q: { say: 'Wer ist mit Bibi Auto gefahren?', pic: '🐜', wrong: ['🐭', '🦆'] }
+  },
+  {
+    id: 'mammut', poster: '🦣',
+    steps: [
+      { t: 'Bi|bi ist un|ter der Tan|ne.', pic: '🌲', wrong: ['🗼', '🥅'], ops: [
+        ['add', 'tanne', '🌲', 26, 3, 74, 'back'], ['wait', 400],
+        ['bibi', -15, 5, 36], ['go', 'bibi', 26, 5, 1200], ['snd', 'run'], ['wait', 1250],
+        ['fx', 'bibi', 'jump'], ['snd', 'yay'], ['wait', 600]] },
+      { t: 'Da ist das Mam|mut.', pic: '🦣', wrong: ['🦖', '🦦'], ops: [
+        ['add', 'mammut', '🦣', 118, 4, 38], ['go', 'mammut', 72, 4, 1600], ['snd', 'run'], ['wait', 1650],
+        ['snd', 'trumpet'], ['fx', 'mammut', 'jump'], ['wait', 600], ['fx', 'mammut', 'bob'],
+        ['fx', 'bibi', 'jump'], ['say', 'Hallo, Mammut!']] },
+      { t: 'Bi|bi und Mam|mut es|sen A|na|nas.', pic: '🦣 🍍', wrong: ['🦣 🍅', '🦖 🍍'], ops: [
+        ['add', 'ananas', '🍍', 52, 4, 18, 'front'], ['fx', 'ananas', 'pop'], ['snd', 'yay'], ['wait', 500],
+        ['go', 'bibi', 40, 5, 800], ['go', 'mammut', 64, 4, 800], ['wait', 850],
+        ['eat', 'ananas', ['bibi', 'mammut']],
+        ['fx', 'bibi', 'party'], ['fx', 'mammut', 'party'], ['float', 'bibi', '💖', 5], ['snd', 'fanfare'], ['wait', 1300]] }
+    ],
+    q: { say: 'Was haben Bibi und das Mammut gegessen?', pic: '🍍', wrong: ['🍅', '🎂'] }
+  },
+  {
+    id: 'radio', poster: '📻',
+    steps: [
+      { t: 'O|ma ist da.', pic: '👵', wrong: ['👩', '👨'], ops: [
+        ['bibi', 26, 6, 38], ['fx', 'bibi', 'pop'], ['wait', 350],
+        ['add', 'oma', '👵', 114, 4, 38], ['go', 'oma', 74, 4, 1500], ['snd', 'run'], ['wait', 1550],
+        ['fx', 'oma', 'bob'], ['fx', 'bibi', 'jump'], ['say', 'Hallo, Oma!']] },
+      { t: 'Das Ra|di|o ist an.', pic: '📻', wrong: ['🖥️', '🚨'], ops: [
+        ['add', 'radio', '📻', 50, 4, 18, 'front'], ['fx', 'radio', 'pop'], ['wait', 350],
+        ['fx', 'radio', 'bob'], ['snd', 'radio'], ['float', 'radio', '🎵', 4], ['float', 'radio', '🎶', 4], ['wait', 1700]] },
+      { t: 'O|ma und Bi|bi tur|nen.', pic: '👵 🤸', wrong: ['👩 🤸', '👵 🎶'], ops: [
+        ['snd', 'radio'], ['float', 'radio', '🎶', 5],
+        ['fx', 'bibi', 'flip'], ['fx', 'oma', 'flip'], ['wait', 1200],
+        ['fx', 'bibi', 'flip'], ['fx', 'oma', 'flip'], ['float', 'bibi', '⭐', 4], ['wait', 1200],
+        ['fx', 'bibi', 'party'], ['fx', 'oma', 'party'], ['float', 'oma', '💖', 4],
+        ['say', 'Juhu, Oma!'], ['snd', 'fanfare'], ['wait', 1300]] }
+    ],
+    q: { say: 'Was war bei Oma und Bibi an?', pic: '📻', wrong: ['🖥️', '🚨'] }
   }
 ];
 STORIES.forEach((st) => st.steps.forEach((x) => {
@@ -2250,7 +2288,9 @@ const SND = {
   toot() { tones([392, 392, 523, 392, 523, 659], 0.2, 'sawtooth'); },
   honk() { tones([440, 349], 0.13, 'square'); setTimeout(() => tones([440, 349], 0.13, 'square'), 380); },
   kick() { knock(1.6); },
-  whistle() { tones([1760, 1568, 1760, 1568, 1760], 0.07, 'square'); }
+  whistle() { tones([1760, 1568, 1760, 1568, 1760], 0.07, 'square'); },
+  trumpet() { tones([262, 392, 523, 466], 0.14, 'sawtooth'); },
+  radio() { tones([523, 659, 784, 659, 880, 784, 659, 523], 0.17, 'triangle'); }
 };
 
 /* ----- the stage ----- */
